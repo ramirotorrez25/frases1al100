@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+
+  <body>
+    <!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repaso 100 Frases - Descanso Visual</title>
+    <style>
+        :root { 
+            --bg-dark: #1a1a1b; 
+            --card-dark: #2d2d2e;
+            --text-main: #e8eaed;
+            --accent: #8ab4f8;
+            --correct: #81c995;
+            --wrong: #f28b82;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background-color: var(--bg-dark); 
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; padding: 20px; 
+        }
+
+        .game-card { 
+            background: var(--card-dark); 
+            width: 100%; max-width: 600px; 
+            padding: 40px; border-radius: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            text-align: center; border: 1px solid #444;
+        }
+
+        .header { 
+            display: flex; justify-content: space-between; 
+            margin-bottom: 30px; font-size: 22px; color: var(--accent);
+            font-weight: bold;
+        }
+
+        .word-box { margin-bottom: 40px; }
+
+        /* LETRAS MÁS GRANDES */
+        .word-text { 
+            font-size: 52px; /* Tamaño grande para evitar fatiga */
+            color: #ffffff; margin: 0 0 20px 0; 
+            font-weight: 700;
+        }
+
+        .speak-btn { 
+            background: var(--accent); color: #1a1a1b; 
+            border: none; border-radius: 15px; 
+            padding: 15px 40px; cursor: pointer; 
+            font-size: 24px; font-weight: bold;
+        }
+
+        .options-grid { 
+            display: grid; gap: 20px; 
+            grid-template-columns: 1fr; /* Una columna para que los botones sean grandes */
+        }
+
+        /* BOTONES DE OPCIONES GRANDES Y OSCUROS */
+        .opt-btn { 
+            background: #3c4043; border: 2px solid #5f6368; 
+            color: var(--text-main); padding: 25px; 
+            font-size: 24px; border-radius: 15px; 
+            cursor: pointer; transition: 0.2s; 
+        }
+
+        .opt-btn:hover { background: #4c5054; border-color: var(--accent); }
+
+        /* PANTALLA DE FELICITACIÓN */
+        #victory-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); flex-direction: column; 
+            justify-content: center; align-items: center; z-index: 10;
+        }
+        .medal { font-size: 120px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="victory-screen">
+    <div class="medal">🥇</div>
+    <h1 style="font-size: 40px; color: gold;">¡LO LOGRASTE!</h1>
+    <p style="font-size: 24px;">Has repasado las 100 frases perfectamente.</p>
+    <button class="speak-btn" onclick="location.reload()">Empezar de nuevo</button>
+</div>
+
+<div class="game-card">
+    <div class="header">
+        <span>Frases de Kale Anders</span>
+        <span><span id="counter">1</span> / 100</span>
+    </div>
+
+    <div class="word-box">
+        <h1 class="word-text" id="englishWord">...</h1>
+        <button class="speak-btn" onclick="speakWord()">🔊 Escuchar</button>
+    </div>
+
+    <div class="options-grid" id="options"></div>
+</div>
+
+<script>
+    const allPhrases = [
+        {en: "It's okay", es: "Está bien"}, {en: "I'm happy", es: "Estoy feliz"}, {en: "I'm sad", es: "Estoy triste"},
+        {en: "I agree", es: "Estoy de acuerdo"}, {en: "Be quiet", es: "Cállate / Silencio"}, {en: "I'm here", es: "Estoy aquí"},
+        {en: "I'm late", es: "Llego tarde"}, {en: "I forgot", es: "Lo olvidé"}, {en: "I'm lost", es: "Estoy perdido"},
+        {en: "I'm sick", es: "Estoy enfermo"}, {en: "It's hot", es: "Hace calor"}, {en: "I'm busy", es: "Estoy ocupado"},
+        {en: "Let's go", es: "Vámonos"}, {en: "I'm early", es: "Llegué temprano"}, {en: "Let's eat", es: "Comamos"},
+        {en: "Take care", es: "Cuídate"}, {en: "I like it", es: "Me gusta"}, {en: "I am good", es: "Estoy bien"},
+        {en: "It's ours", es: "Es nuestro"}, {en: "It's mine", es: "Es mío"}, {en: "Thank you", es: "Gracias"},
+        {en: "It's late", es: "Es tarde"}, {en: "It's easy", es: "Es fácil"}, {en: "I'm tired", es: "Estoy cansado"},
+        {en: "Excuse me", es: "Discúlpame"}, {en: "It's cold", es: "Hace frío"}, {en: "I'm bored", es: "Estoy aburrido"},
+        {en: "I'm sorry", es: "Lo siento"}, {en: "Of course", es: "Por supuesto"}, {en: "I was lost", es: "Estaba perdido"},
+        {en: "It was fun", es: "Fue divertido"}, {en: "Yes I can", es: "Sí, puedo"}, {en: "It's sunny", es: "Está soleado"},
+        {en: "I miss you", es: "Te extraño"}, {en: "It's early", es: "Es temprano"}, {en: "I'm hungry", es: "Tengo hambre"},
+        {en: "I love you", es: "Te amo"}, {en: "I disagree", es: "No estoy de acuerdo"}, {en: "Be careful", es: "Ten cuidado"},
+        {en: "I'm scared", es: "Tengo miedo"}, {en: "Who is this?", es: "¿Quién es este?"}, {en: "I was wrong", es: "Estaba equivocado"},
+        {en: "I'm waiting", es: "Estoy esperando"}, {en: "Yes please", es: "Sí, por favor"}, {en: "No I can't", es: "No, no puedo"},
+        {en: "We won't go", es: "No iremos"}, {en: "No I don't", es: "No, no lo hago"}, {en: "It's theirs", es: "Es de ellos"},
+        {en: "It's my dog", es: "Es mi perro"}, {en: "It's windy", es: "Hace viento"}, {en: "I need help", es: "Necesito ayuda"},
+        {en: "I feel sick", es: "Me siento enfermo"}, {en: "I'm excited", es: "Estoy emocionado"}, {en: "I'm thirsty", es: "Tengo sed"},
+        {en: "How are you?", es: "¿Cómo estás?"}, {en: "What's this?", es: "¿Qué es esto?"}, {en: "Don't worry", es: "No te preocupes"},
+        {en: "Can I see it?", es: "¿Puedo verlo?"}, {en: "Can you wait?", es: "¿Puedes esperar?"}, {en: "Come with me", es: "Ven conmigo"},
+        {en: "See you soon", es: "Nos vemos pronto"}, {en: "She's pretty", es: "Ella es linda"}, {en: "That's funny", es: "Eso es gracioso"},
+        {en: "I understand", es: "Entiendo"}, {en: "It's my turn", es: "Es mi turno"}, {en: "I have to go", es: "Tengo que irme"},
+        {en: "That's right", es: "Eso es correcto"}, {en: "I'm studying", es: "Estoy estudiando"}, {en: "What's wrong?", es: "¿Qué pasa?"},
+        {en: "Can I go now?", es: "¿Puedo irme ahora?"}, {en: "It wasn't me", es: "No fui yo"}, {en: "I can't swim", es: "No sé nadar"},
+        {en: "I love pizza", es: "Amo la pizza"}, {en: "I have a dog", es: "Tengo un perro"}, {en: "You can come", es: "Puedes venir"},
+        {en: "It's my book", es: "Es mi libro"}, {en: "It's raining", es: "Está lloviendo"}, {en: "Good morning", es: "Buen día"},
+        {en: "I'm not sure", es: "No estoy seguro"}, {en: "They're here", es: "Están aquí"}, {en: "I don't care", es: "No me importa"},
+        {en: "That's cheap", es: "Eso es barato"}, {en: "I'll take it", es: "Lo llevaré"}, {en: "I don't know", es: "No lo sé"},
+        {en: "I need to go", es: "Necesito irme"}, {en: "Good evening", es: "Buenas noches"}, {en: "It's snowing", es: "Está nevando"},
+        {en: "Can I come in?", es: "¿Puedo entrar?"}, {en: "I found it", es: "Lo encontré"}, {en: "Isn't it late?", es: "¿No es tarde?"},
+        {en: "He's not here", es: "Él no está aquí"}, {en: "It isn't easy", es: "No es fácil"}, {en: "Where are you?", es: "¿Dónde estás?"},
+        {en: "Who are they?", es: "¿Quiénes son?"}, {en: "Isn't he cute?", es: "¿No es lindo?"}, {en: "It's far away", es: "Está lejos"},
+        {en: "It's worth it", es: "Vale la pena"}, {en: "Yes a little", es: "Sí, un poco"}, {en: "I'll call you", es: "Te llamaré"},
+        {en: "I'm on my way", es: "Estoy en camino"}
+    ];
+
+    let currentIndex = 0;
+
+    function startGame() {
+        const question = allPhrases[currentIndex];
+        document.getElementById('englishWord').innerText = question.en;
+        document.getElementById('counter').innerText = currentIndex + 1;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+
+        let options = [question.es];
+        while(options.length < 3) {
+            let randomEs = allPhrases[Math.floor(Math.random() * allPhrases.length)].es;
+            if(!options.includes(randomEs)) options.push(randomEs);
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, question.es);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(answer, correct) {
+        if(answer === correct) {
+            if(currentIndex < allPhrases.length - 1) {
+                currentIndex++;
+                startGame();
+            } else {
+                document.getElementById('victory-screen').style.display = 'flex';
+            }
+        }
+    }
+
+    function speakWord() {
+        const text = allPhrases[currentIndex].en;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.8;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    startGame();
+</script>
+</body>
+</html>
+    <script src="/script.js"></script>
+  </body>
+
+</html>
